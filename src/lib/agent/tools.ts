@@ -7,6 +7,7 @@ import {
   parseProposeSuggestion,
   SuggestionValidationError,
 } from "@/lib/agent/suggestion-kinds";
+import { getContextFile, listContextFiles } from "@/lib/context/catalog";
 import { syncProjectRepos } from "@/lib/github/sync-repos";
 import {
   activities,
@@ -527,6 +528,23 @@ async function listStalledOpportunities(db: Db, args: Record<string, unknown>) {
     .limit(limit);
 }
 
+function listContextFilesTool(args: Record<string, unknown>) {
+  const files = listContextFiles();
+  if (typeof args.folder === "string" && args.folder.trim()) {
+    const folder = args.folder.trim().replaceAll("\\", "/").replace(/^\/|\/$/g, "");
+    return files.filter((file) => file.folder === folder);
+  }
+  return files;
+}
+
+function getContextFileTool(args: Record<string, unknown>) {
+  const file = getContextFile(args.path);
+  if (!file) {
+    throw new AgentToolError("Context file not found. Call list_context_files for valid paths.");
+  }
+  return file;
+}
+
 async function proposeSuggestionTool(db: Db, args: Record<string, unknown>) {
   let parsed;
   try {
@@ -640,6 +658,8 @@ export const READ_ONLY_TOOLS = new Set([
   "list_project_repos",
   "account_timeline",
   "list_stalled_opportunities",
+  "list_context_files",
+  "get_context_file",
 ]);
 
 export async function dispatchAgentTool(
@@ -676,6 +696,10 @@ export async function dispatchAgentTool(
       return accountTimeline(readOnly, args);
     case "list_stalled_opportunities":
       return listStalledOpportunities(readOnly, args);
+    case "list_context_files":
+      return listContextFilesTool(args);
+    case "get_context_file":
+      return getContextFileTool(args);
     case "propose_suggestion":
       return proposeSuggestionTool(db, args);
     case "sync_project_repos":

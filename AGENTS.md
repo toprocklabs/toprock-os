@@ -68,6 +68,7 @@ Check `node_modules/next/dist/docs/` when changing framework behavior.
 - `/inbox` human-in-the-loop queue for agent-proposed writes (`suggestions`)
 - **Agent API (bearer token, not the human session cookie):** `POST /api/mcp` Streamable HTTP MCP; `GET /api/agent/health`; `POST /api/agent/sync-repos`
 - `/map` geocoded account map + proximity sourcing
+- `/context` login-only reader for the shared markdown under `context/` (GitHub is the source of truth; the page is read-only)
 - **Public, PIN-gated (no login):** `/p/[slug]` client-facing Statement of Work + signing, `/p/[slug]/terms` Terms of Service, `POST /p/[slug]/sign` signing endpoint
 - compatibility redirects: `/customers` and `/customers/[id]`
 - Every authenticated route has a `loading.tsx` skeleton; keep that true when adding routes.
@@ -149,6 +150,12 @@ Check `node_modules/next/dist/docs/` when changing framework behavior.
 - Recency bands live in `src/lib/push-recency.ts` (pure, `now` passed in, covered by `tests/push-recency.test.ts`). Change thresholds there, not in the page.
 - Authenticated exception: `sync_project_repos` (MCP) and `POST /api/agent/sync-repos` call GitHub with `GITHUB_TOKEN` to refresh the mirror. `/accounts` still reads Postgres only.
 
+## Shared context (`context/`)
+- Company instructions, strategy placeholders, client background, and agent rules live as markdown under `context/`. GitHub is the source of truth. Do not copy skills from `toprocklabs/toprock-labs-ai-skills` into that folder.
+- Signed-in users read the files at `/context`. The page does not edit them.
+- Agents read the same files with MCP tools `list_context_files` and `get_context_file`. After editing markdown, run `npm run context:bundle` so `src/lib/context/bundled.ts` matches. `npm run build` regenerates the bundle first, because Vercel cannot rely on runtime repo file reads.
+- Contacts stay in the CRM. Do not add contact markdown files.
+
 ## PM agent API (Paul)
 
 External PM agents keep the CRM current from meetings and git activity **without writing core tables**. They connect to Streamable HTTP MCP at `/api/mcp` (Cursor / Grok Bot compatible). Human cookie login is unchanged.
@@ -161,7 +168,7 @@ External PM agents keep the CRM current from meetings and git activity **without
 5. REST backups: `GET /api/agent/health`, `POST /api/agent/sync-repos` (`{ "dryRun": true }` optional). Same bearer. Useful for curl / a later cron — do not invent an in-app cron.
 
 ### Tools
-**Read:** `list_accounts`, `get_account`, `list_contacts`, `get_contact`, `list_opportunities`, `get_opportunity`, `list_tasks`, `list_activities`, `list_suggestions`, `list_project_repos`.
+**Read:** `list_accounts`, `get_account`, `list_contacts`, `get_contact`, `list_opportunities`, `get_opportunity`, `list_tasks`, `list_activities`, `list_suggestions`, `list_project_repos`, `account_timeline`, `list_stalled_opportunities`, `list_context_files`, `get_context_file`.
 **Write (propose only by default):** `propose_suggestion` inserts a `suggestions` row (`source=agent`, `status=pending`) and an `agent_runs` row (`loop=pm_agent`).
 **Sync:** `sync_project_repos` runs the same reconcile as `npm run sync:repos` (does not touch `company_id` / `is_internal`).
 
@@ -191,7 +198,7 @@ Money fields (`valueCents` / `implementationCostCents`) are rejected unless `evi
 - **Do not weaken human auth.** Cookie JWT (`AUTH_SECRET`) and agent bearer (`CRM_AGENT_TOKEN`) are separate.
 
 ### Read/write connection split (plan 008)
-- The ten read tools are dispatched against `getReadOnlyDb()` (`MCP_DATABASE_URL`), a Neon role granted **only `SELECT`** on the seven tables they touch: `companies`, `contacts`, `deals`, `activities`, `sales_tasks`, `suggestions`, `project_repos`. `propose_suggestion`, `sync_project_repos`, and `agent_runs` bookkeeping keep the read/write connection.
+- The CRM-table read tools are dispatched against `getReadOnlyDb()` (`MCP_DATABASE_URL`), a Neon role granted **only `SELECT`** on the seven tables they touch: `companies`, `contacts`, `deals`, `activities`, `sales_tasks`, `suggestions`, `project_repos`. `list_context_files` and `get_context_file` are also read-only; they return markdown bundled from `context/` and do not query Postgres. `propose_suggestion`, `sync_project_repos`, and `agent_runs` bookkeeping keep the read/write connection.
 - `READ_ONLY_TOOLS` in `src/lib/agent/tools.ts` is the classification. `tests/agent-tool-classification.test.ts` fails the build if a catalog tool is unclassified, if a write tool is marked read-only, or if the write surface grows beyond the two approved tools — so adding a tool forces a deliberate decision rather than inheriting a connection by accident.
 - Provision the role with `npm run mcp:role` (admin `DATABASE_URL` required). It audits the role against **every** table in the schema and fails if it can read anything outside the seven or write anything at all. Re-runnable as `npm run mcp:role -- --audit-only`.
 - **No `ALTER DEFAULT PRIVILEGES`** — a new table must be granted deliberately in `READABLE_TABLES`, never inherited.

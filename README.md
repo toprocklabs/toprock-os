@@ -91,7 +91,7 @@ Enums:
 
 Streamable HTTP MCP for an external PM agent (Paul) lives at `POST /api/mcp`. It is machine-authenticated with `Authorization: Bearer <CRM_AGENT_TOKEN>` and does **not** use the human session cookie.
 
-- Reads: accounts, contacts, opportunities, tasks, activities, pending suggestions, `project_repos`
+- Reads: accounts, contacts, opportunities, tasks, activities, pending suggestions, `project_repos`, and the shared markdown under `context/` (`list_context_files`, `get_context_file`)
 - Writes: `propose_suggestion` only (inbox at `/inbox`). Core tables change after a human approves.
 - Sync: `sync_project_repos` or `POST /api/agent/sync-repos` — same logic as `npm run sync:repos`
 

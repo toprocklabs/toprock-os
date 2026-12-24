@@ -11,6 +11,8 @@ export type AgentToolName =
   | "list_project_repos"
   | "account_timeline"
   | "list_stalled_opportunities"
+  | "list_context_files"
+  | "get_context_file"
   | "propose_suggestion"
   | "sync_project_repos";
 
@@ -35,6 +37,7 @@ export const MCP_INSTRUCTIONS = [
   "Never contact clients. This API does not send email, call, or message anyone.",
   "Writes go to /inbox as suggestions (source=agent). A human approves them. Auto-apply is off unless operators enable it via CRM_AGENT_AUTO_APPLY and list the kind in CRM_AGENT_AUTO_APPLY_KINDS at sufficient confidence — including stage/deal/account kinds.",
   "Do not call the GitHub API yourself against this product's request path — use sync_project_repos when the mirror is stale. /accounts reads Postgres only.",
+  "Read context/README.md before client or company work. Use list_context_files and get_context_file for the shared markdown. Those tools are read-only. Deal stages and contacts stay in the CRM. If a context file and a client Project Hub disagree, the Hub wins for that client's open items.",
 ].join(" ");
 
 export const MCP_TOOLS: McpToolDefinition[] = [
@@ -199,6 +202,37 @@ export const MCP_TOOLS: McpToolDefinition[] = [
         },
         limit: limitProperty,
       },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "list_context_files",
+    description:
+      "List the shared Toprock context markdown files bundled with this CRM. Read-only. Returns path, title, owner, last updated, and purpose. Read README.md first.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        folder: {
+          type: "string",
+          description: "Optional folder filter: company, agents, clients, or playbooks. Omit for every file.",
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_context_file",
+    description:
+      "Read one shared Toprock context markdown file by path, for example README.md or clients/coatary.md. Read-only. Does not call GitHub.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        path: {
+          type: "string",
+          description: "File path under context/, with or without the context/ prefix and .md suffix.",
+        },
+      },
+      required: ["path"],
       additionalProperties: false,
     },
   },

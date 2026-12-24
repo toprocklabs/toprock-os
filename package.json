@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
+    "prebuild": "node scripts/bundle-context.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -20,6 +21,7 @@
     "db:migrate": "node scripts/migrate-db.mjs",
     "mcp:role": "node scripts/setup-mcp-role.mjs",
     "mcp:verify": "node scripts/verify-mcp.mjs",
+    "context:bundle": "node scripts/bundle-context.mjs",
     "source:nearby": "node scripts/source-nearby.mjs",
     "cleanup:demo": "node scripts/cleanup-demo.mjs",
     "stripe:import": "tsx scripts/import-stripe.mts"

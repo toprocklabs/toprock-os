@@ -48,6 +48,9 @@ describe("classifyPath", () => {
       "/proposals/8",
       "/proposals/8/pdf",
       "/customers",
+      "/context",
+      "/context/README",
+      "/context/clients/coatary",
     ]) {
       assert.equal(classifyPath(path), "private", path);
     }
