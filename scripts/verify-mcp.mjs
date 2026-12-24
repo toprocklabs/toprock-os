@@ -48,13 +48,15 @@ const READ_TOOLS = [
   "list_project_repos",
   "account_timeline",
   "list_stalled_opportunities",
+  "list_context_files",
+  "get_context_file",
 ];
 const WRITE_TOOLS = ["propose_suggestion", "sync_project_repos"];
 const EXPECTED_TOOLS = [...READ_TOOLS, ...WRITE_TOOLS].sort();
 
 // CRM paths that must never render for an anonymous visitor. With the web UI
 // off they 404 (plan 007); with CRM_WEB_UI=on they redirect to /login (plan 009).
-const PRIVATE_PATHS = ["/", "/accounts", "/proposals", "/proposals/1/pdf", "/payments", "/inbox"];
+const PRIVATE_PATHS = ["/", "/accounts", "/proposals", "/proposals/1/pdf", "/payments", "/inbox", "/context"];
 
 let id = 0;
 let failures = 0;

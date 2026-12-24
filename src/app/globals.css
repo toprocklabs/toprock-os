@@ -293,6 +293,97 @@ body {
   color: rgb(100 116 139);
 }
 
+.crm-shell .context-markdown {
+  color: rgb(15 23 42);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.crm-shell .context-markdown h1,
+.crm-shell .context-markdown h2,
+.crm-shell .context-markdown h3 {
+  margin: 1.4rem 0 0.5rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: rgb(2 6 23);
+}
+
+.crm-shell .context-markdown h1 { font-size: 1.5rem; margin-top: 0; }
+.crm-shell .context-markdown h2 { font-size: 1.15rem; }
+.crm-shell .context-markdown h3 { font-size: 1rem; }
+
+.crm-shell .context-markdown p,
+.crm-shell .context-markdown ul,
+.crm-shell .context-markdown ol,
+.crm-shell .context-markdown blockquote,
+.crm-shell .context-markdown table,
+.crm-shell .context-markdown pre {
+  margin: 0.75rem 0;
+}
+
+.crm-shell .context-markdown ul,
+.crm-shell .context-markdown ol {
+  padding-left: 1.25rem;
+}
+
+.crm-shell .context-markdown li { margin: 0.25rem 0; }
+.crm-shell .context-markdown ul { list-style: disc; }
+.crm-shell .context-markdown ol { list-style: decimal; }
+
+.crm-shell .context-markdown a {
+  color: rgb(14 116 144);
+  text-decoration: underline;
+}
+
+.crm-shell .context-markdown code {
+  font-family: var(--font-geist-mono);
+  font-size: 0.85em;
+  background: rgb(241 245 249);
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.25rem;
+}
+
+.crm-shell .context-markdown pre {
+  overflow-x: auto;
+  background: rgb(15 23 42);
+  color: rgb(226 232 240);
+  padding: 0.85rem 1rem;
+  border-radius: 0.5rem;
+}
+
+.crm-shell .context-markdown pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+.crm-shell .context-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.crm-shell .context-markdown th,
+.crm-shell .context-markdown td {
+  border-bottom: 1px solid rgb(226 232 240);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.crm-shell .context-markdown th {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(100 116 139);
+}
+
+.crm-shell .context-markdown blockquote {
+  border-left: 3px solid rgb(14 165 233);
+  padding-left: 0.85rem;
+  color: rgb(51 65 85);
+}
+
 .crm-shell .gong-panel {
   border: 1px solid rgb(226 232 240 / 0.95);
   background: #fff;
